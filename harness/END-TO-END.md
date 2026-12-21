@@ -1,25 +1,28 @@
-# Runtime journeys
+# Runtime journeys — Wayland
 
-These are the observable journeys a real Plank Reloaded user takes on an X11
-desktop. They describe what the product does; shared runtime verification owns
+These are the observable journeys a real Plank Reloaded user takes in a Wayland
+session. They describe what this fork does; shared runtime verification owns
 execution and evidence.
 
-## A user starts a dock and sees it
+## A user starts the Wayland dock and sees it
 
-1. Start the built `plank` binary on an X11 display with a clean test configuration.
-2. The dock window appears on the selected monitor with the configured position,
+1. Start the built `plank` binary inside a Wayland session with a clean test
+   configuration.
+2. The dock surface appears on the selected output with the configured position,
    size, and theme.
-3. The dock reports `--version` successfully and exits cleanly on SIGTERM.
+3. `--version` prints a version and exits successfully; SIGTERM exits cleanly.
+4. No X11 display connection is required to start the dock.
 
-**What would make this fail:** the process exits before creating a dock, the dock
-is invisible or off-screen, or the application writes errors to stderr on startup.
+**What would make this fail:** the process exits before creating a dock surface,
+the dock is invisible or off-screen, startup requires `DISPLAY`/XWayland, or the
+application writes errors to stderr on startup.
 
 ## A preference changes and survives a restart
 
-1. Open the dock's Preferences dialog.
+1. Open the dock's Preferences dialog under Wayland.
 2. Change a visible setting, for example the icon size or theme.
 3. Close Preferences and confirm the dock applies the change.
-4. Restart the dock.
+4. Restart the dock in the Wayland session.
 5. Open Preferences again; the changed value is still selected and the dock uses it.
 
 **What would make this fail:** the setting is not persisted, the dock reverts to a

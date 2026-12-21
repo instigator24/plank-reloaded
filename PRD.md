@@ -1,100 +1,96 @@
-# Plank Reloaded — Product Requirements
+# Plank Reloaded — Wayland Product Requirements
 
-**Version:** 0.1 (factory onboarding)
+**Version:** 0.2 (Wayland fork)
 **Date:** 2026-12-20
 **Status:** Active
-**Source:** Derived from `README.md`, `HACKING.md`, and the existing Plank Reloaded codebase.
+**Source:** Derived from `README.md`, `HACKING.md`, and the existing Plank Reloaded codebase, with an explicit owner scope change: this fork is **Wayland-only**.
 
 ## 1. Product
 
-Plank Reloaded is a lightweight, customizable dock for **X11** Linux desktops, supporting Cinnamon, MATE, Xfce, and KDE. It is a fork of Plank and remains API-compatible with the original Plank library so third-party docklets continue to work.
+Plank Reloaded is a lightweight, customizable application dock for **Wayland Linux desktops**. This fork exists to make the dock fully Wayland-native: it must use Wayland protocols and APIs for its window, surface, input, monitor, and workspace behavior, with **no X11 compatibility path and no XWayland dependency**.
 
-The product is local, single-user desktop software. It stores its settings in GSettings and its application data under the user's XDG directories; it has no server, account, cloud sync, or telemetry.
+The product is local, single-user desktop software. Settings live in GSettings and user data lives under XDG directories; there is no server, account, cloud sync, or telemetry.
 
 ## 2. Users
 
-- Linux desktop users who want a simple application dock on Cinnamon, MATE, Xfce, or KDE.
-- Users who want themes, configurable docklets, window previews, and multiple monitors without a heavy desktop shell.
-- Docklet authors who use the Plank API to build third-party docklets.
+- Linux desktop users on Wayland who want a simple application dock.
+- Users who want themes, configurable docklets, window previews, and multi-monitor behavior without a heavy shell.
+- Docklet authors targeting the Wayland version of the Plank API.
 
 ## 3. Goals
 
-1. Keep the dock lightweight, responsive, and visually integrated with X11 desktops.
-2. Preserve Plank API and settings compatibility.
-3. Keep all built-in docklets usable and consistent with the current desktop theme.
-4. Make preferences discoverable, persistent, and predictable.
-5. Keep builds reproducible with Meson and keep the test suite green.
-6. Do not regress existing X11 features: multiple docks, monitors, workspaces, autohide, floating mode, zoom, themes, drag-and-drop, window previews, and third-party docklets.
+1. Make the dock **pure Wayland**: every surface, window-management, input, monitor, and workspace operation uses Wayland-native paths.
+2. Reach feature parity with the current Plank Reloaded dock experience on Wayland: launch/pin applications, running indicators, drag-and-drop, context menus, preferences, themes, docklets, previews, and multi-monitor handling.
+3. Remove reliance on X11-only libraries and protocols (including X11 window-management APIs and XWayland).
+4. Keep the dock lightweight, responsive, and usable on supported Wayland desktops.
+5. Keep builds reproducible and tests green.
+6. Make Wayland limitations and the supported compositor matrix explicit in documentation and diagnostics.
 
 ## 4. Non-goals
 
-- Wayland compositor support (explicitly unsupported in the current product).
+- **X11 support of any kind:** no X11 backend, no XWayland fallback, no X11 compatibility mode, no dual-stack X11+Wayland build.
+- Wayland-to-X11 bridges or running the dock as an X11 client.
 - Windows, macOS, or mobile ports.
 - Online accounts, cloud sync, telemetry, analytics, ads, or a hosted service.
 - A plugin marketplace or remote docklet store.
-- Rewriting the application in another toolkit or language.
-- Changing the Plank public API in a way that breaks existing third-party docklets.
+- Rewriting the application in another toolkit or language beyond what the Wayland port requires.
 
 ## 5. Functional requirements
 
-### 5.1 Dock window and desktop integration
+### 5.1 Wayland-native dock window
 
-- Run as an X11 dock under Cinnamon, MATE, Xfce, and KDE.
-- Support multiple dock instances; preferences and state are independent per dock.
-- Support monitor selection, active-display tracking, workspace restriction, and multi-monitor layouts.
-- Support dock position (bottom/top/left/right), alignment, icon size, zoom, hide mode, pressure reveal, and floating mode with a configurable screen gap.
-- Support drag-and-drop reordering and removal with predictable behavior; prevent accidental removal from easy drag gestures.
-- Provide window previews on hover with focus/close controls and configurable delay/size.
+- Create a Wayland surface appropriate for a dock using the supported protocol path (for example layer-shell where available).
+- Position and size the dock on the selected output; support bottom/top/left/right placement, alignment, icon size, zoom, autohide/pressure reveal, and floating mode with screen gap.
+- Support multiple dock instances; state is independent per dock.
+- Handle output hotplug, scale factor, and fractional-scaling changes without crashing or off-screen placement.
 - Restore dock state after restart.
 
-### 5.2 Preferences
+### 5.2 Wayland window and workspace integration
 
-- Preferences are exposed through the dock preferences UI and persisted in GSettings.
-- Users can select built-in themes and GTK themes, and configure indicator, active-item, and badge styles.
-- Changes apply live where safe; invalid or unavailable settings fall back to defaults.
-- Preferences are accessible from the dock context menu and via the existing command-line preference entry point.
+- Track running applications and their windows through Wayland-native protocols/interfaces; no X11 window APIs.
+- Support workspace switching and per-workspace filtering where the compositor exposes the required Wayland protocol.
+- Provide window previews on hover with focus and close controls where the compositor supports it; otherwise degrade gracefully with a clear, non-crashing fallback.
+- Use Wayland input/pointer/keyboard paths for clicks, drag-and-drop, and context menus.
 
-### 5.3 Docklets
+### 5.3 Preferences and persistence
 
-- Ship Applications, Battery, Clock, Clippy, Notifications, Separator, and Workspaces docklets.
+- Preferences UI runs under Wayland and persists settings in GSettings.
+- Built-in and GTK themes, indicator/active-item/badge styles, icon size, position, hide behavior, and docklet settings apply live where safe.
+- Invalid settings fall back to safe defaults; existing user settings remain readable.
+
+### 5.4 Docklets
+
+- Ship Applications, Battery, Clock, Clippy, Notifications, Separator, and Workspaces docklets on the Wayland dock.
 - Applications docklet supports pinning, running indicators, window matching, and reliable duplicate handling.
-- Clock docklet supports digital/analog display and a pop-up calendar.
-- Clippy docklet stores a local history with text, image, and color previews; it can be opened from the dock or a configurable hotkey.
-- Notifications docklet displays system notifications.
-- Workspaces docklet provides a graphical workspace switcher.
-- Third-party docklets load from the documented docklet directories and use the existing Plank API.
-- Docklets fail visibly or degrade gracefully when their service is unavailable; they must not crash the dock.
+- Clock supports digital/analog display and pop-up calendar.
+- Clippy stores a local history with text, image, and color previews; opens from the dock or a configurable hotkey where supported.
+- Notifications displays system notifications where the platform exposes them.
+- Docklets degrade safely when a service is unavailable; they must not crash the dock.
 
-### 5.4 Themes and presentation
+### 5.5 Themes, localization, and build
 
-- Ship the built-in default, matte, matte-light, minimal, minimal-light, and transparent themes.
-- Support GTK theme integration.
-- Keep icons and indicators legible across supported themes and desktop panels.
-- Respect the user's locale; translated strings load from the existing gettext catalogs.
-
-### 5.5 Build, packaging, and tests
-
-- Build with Meson and Ninja; `meson setup --prefix=/usr build` and `meson compile -C build` must succeed.
-- `meson test -C build --print-errorlogs` must pass.
-- Keep the library ABI and installed pkg-config metadata intact.
-- The dock must start with `--version` working and must start without error under an X11 display.
+- Ship the built-in default, matte, matte-light, minimal, minimal-light, and transparent themes; support GTK themes.
+- Respect the user's locale; translated strings load from existing catalogs.
+- Build with Meson/Ninja; `meson setup --prefix=/usr build` and `meson compile -C build` succeed.
+- `meson test -C build --print-errorlogs` passes.
+- Startup smoke: `--version` works; the dock starts under Wayland and exits cleanly on SIGTERM.
 
 ## 6. Quality bar
 
+- No X11 libraries or X11 window-manager calls in the built product path.
 - No new runtime network calls or telemetry.
-- No crash when a docklet, preview, or desktop service is missing.
-- Existing settings keys remain readable; new settings have defaults.
-- A new user can start Plank, see the dock, and open Preferences without documentation.
-- Tests cover the changed behavior; bug fixes include a regression test where practical.
+- No crash when a preview, docklet, notification service, or compositor feature is unavailable.
+- A new user can start the dock, see it, and open Preferences without documentation.
+- Changed behavior is covered by tests where practical; Wayland-specific behavior is exercised on a real Wayland session.
 
 ## 7. Release 1 scope
 
-The first factory release is **stability and feature work on the existing X11 dock**: fix regressions, improve docklet and preference reliability, and add small requested improvements that fit the existing architecture. Wayland and other non-goals above are not in Release 1.
+A Wayland-native dock that starts on a supported Wayland session, shows pinned/running applications, opens Preferences, persists settings, and supports the core dock interactions. Wayland protocol gaps (for example previews or workspace filtering on a given compositor) must be surfaced as explicit limitations, not hidden X11 fallbacks.
 
 ## 8. Open questions
 
-1. Should the dock keep its current default set of built-in docklets, or should any be opt-in?
-2. What is the minimum supported X11 desktop version matrix for Release 1?
-3. Which upstream Plank Reloaded issues should be treated as Release 1 blockers?
-4. How should the Clippy history be retained and pruned on disk?
-5. What is the target behavior for accidental drag-off of pinned applications?
+1. Which Wayland desktop/compositor matrix is required for Release 1 (Cinnamon Wayland, KDE Plasma, wlroots-based desktops)?
+2. Should the dock use layer-shell exclusively, or compositor-specific protocol adapters where necessary?
+3. What is the replacement for X11/Bamf/Wnck window tracking and previews, and which protocol is mandatory versus best-effort?
+4. How should third-party docklet API compatibility be handled when underlying X11 assumptions are removed?
+5. Should the project keep the Plank library name/API or introduce a Wayland-only API namespace?

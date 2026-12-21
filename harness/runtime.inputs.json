@@ -1,5 +1,5 @@
 {
-  "description": "Plank Reloaded runtime scenario data for shared runtime verification. The dock is an X11 desktop application; the CLI smoke uses --version.",
+  "description": "Plank Reloaded Wayland runtime scenario data for shared runtime verification. The dock is a Wayland desktop application; the CLI smoke uses --version.",
   "scenarios": "harness/END-TO-END.md",
   "holdout": ".factory/holdout/HOLDOUT.md",
   "driver": "cli",
