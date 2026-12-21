@@ -1,9 +1,0 @@
-{
-  "workflow": "archon-loop",
-  "base_branch": "master",
-  "parallel": 1,
-  "inputs": {
-    "merge": "auto",
-    "holdout": ".factory/holdout/HOLDOUT.md"
-  }
-}
