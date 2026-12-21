@@ -87,6 +87,8 @@ The product is local, single-user desktop software. Settings live in GSettings a
 
 A Wayland-native dock that starts on a supported Wayland session, shows pinned/running applications, opens Preferences, persists settings, and supports the core dock interactions. Wayland protocol gaps (for example previews or workspace filtering on a given compositor) must be surfaced as explicit limitations, not hidden X11 fallbacks.
 
+Release 1 implements the **Applications and Workspaces** docklets; Battery, Clock, Clippy, Notifications, and Separator follow in later slices.
+
 ## 8. Open questions
 
 1. Which Wayland desktop/compositor matrix is required for Release 1 (Cinnamon Wayland, KDE Plasma, wlroots-based desktops)?
@@ -94,3 +96,11 @@ A Wayland-native dock that starts on a supported Wayland session, shows pinned/r
 3. What is the replacement for X11/Bamf/Wnck window tracking and previews, and which protocol is mandatory versus best-effort?
 4. How should third-party docklet API compatibility be handled when underlying X11 assumptions are removed?
 5. Should the project keep the Plank library name/API or introduce a Wayland-only API namespace?
+
+## 9. Owner decisions (2026-12-20)
+
+- **Q1 — Release 1 target:** Cinnamon Wayland first; other Wayland desktops as protocol support allows.
+- **Q2 — Protocol path:** use layer-shell where available, otherwise the compositor's supported Wayland dock/surface protocol; never X11 or XWayland.
+- **Q3 — Window tracking:** Wayland-native provider using foreign-toplevel where available, otherwise a compositor-supported equivalent; graceful fallback when unavailable.
+- **Q4 — API compatibility:** keep the Plank API only where it remains meaningful on Wayland; third-party docklet API work follows Release 1.
+- **Q5 — Library/API naming:** keep the existing Plank library name unless a Wayland-only API requires a new namespace; decide in the API ticket.

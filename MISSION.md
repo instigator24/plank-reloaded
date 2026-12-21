@@ -98,11 +98,11 @@ This runs on every change that touches runnable code, including ones that "seem 
 
 These are undecided, not forbidden. The factory may propose an answer, build against it, and record the assumption; the merge is held for a human, so nothing ships on a guess.
 
-- **Q1** Which Wayland desktop/compositor matrix is required for Release 1 (Cinnamon Wayland, KDE Plasma, wlroots-based desktops)?
-- **Q2** Should the dock use layer-shell exclusively, or compositor-specific protocol adapters where necessary?
-- **Q3** What replaces X11/Bamf/Wnck window tracking and previews, and which protocol is mandatory versus best-effort?
-- **Q4** How should third-party docklet API compatibility be handled when X11 assumptions are removed?
-- **Q5** Should the project keep the Plank library name/API or introduce a Wayland-only API namespace?
+- **Q1** Which Wayland desktop/compositor matrix is required for Release 1 (Cinnamon Wayland, KDE Plasma, wlroots-based desktops)? — **Decided 2026-12-20:** Cinnamon Wayland first; other Wayland desktops as protocol support allows.
+- **Q2** Should the dock use layer-shell exclusively, or compositor-specific protocol adapters where necessary? — **Decided 2026-12-20:** layer-shell where available, otherwise the compositor's supported Wayland dock/surface protocol; never X11/XWayland.
+- **Q3** What replaces X11/Bamf/Wnck window tracking and previews, and which protocol is mandatory versus best-effort? — **Decided 2026-12-20:** Wayland-native provider using foreign-toplevel where available, otherwise a compositor-supported equivalent; graceful fallback.
+- **Q4** How should third-party docklet API compatibility be handled when X11 assumptions are removed? — **Decided 2026-12-20:** keep Plank API only where meaningful on Wayland; third-party docklet API work follows Release 1.
+- **Q5** Should the project keep the Plank library name/API or introduce a Wayland-only API namespace? — left for the API ticket; keep the existing Plank library name unless a new namespace is required.
 
 **Except these, which do stop the factory** — they are irreversible rather than open in the ordinary sense:
 
