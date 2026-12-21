@@ -1,0 +1,8 @@
+{
+  "static": "sh -c 'meson setup --prefix=/usr build && meson compile -C build'",
+  "unit": "sh -c 'meson test -C build --print-errorlogs'",
+  "unit_count_pattern": "",
+  "required_checks": "none",
+  "protected_paths": "MISSION.md,FACTORY.md,FACTORY_RULES.md,PRD.md,engineering.md,harness/**,.factory/**,factory/**,.claude/settings.json,.ignore",
+  "description": "Plank Reloaded build and tests: Meson setup/compile plus the existing Meson test suite. required_checks names the CI checks a merge needs (comma-separated, or \"none\"); protected_paths lists root-anchored path patterns (* within a segment, ** across segments) that only a human may change; the merge queue holds any pull request that touches one."
+}

@@ -1,0 +1,36 @@
+{
+  "description": "Plank Reloaded runtime scenario data for shared runtime verification. The dock is an X11 desktop application; the CLI smoke uses --version.",
+  "scenarios": "harness/END-TO-END.md",
+  "holdout": ".factory/holdout/HOLDOUT.md",
+  "driver": "cli",
+  "http": {
+    "start": "",
+    "health_path": "/health",
+    "health_contains": "",
+    "boot_timeout_s": 45,
+    "env": {}
+  },
+  "cli": {
+    "invoke": "build/src/plank",
+    "smoke_args": "--version",
+    "smoke_contains": "Plank"
+  },
+  "library": {
+    "import_check": ""
+  },
+  "browser": {
+    "install_check": "",
+    "install_hint": ""
+  },
+  "requirements": {
+    "fresh_environment_per": [
+      "runtime",
+      "holdout",
+      "retry",
+      "mutation"
+    ],
+    "fresh_database": false,
+    "assertion_evidence_required": true,
+    "cleanup": "Owned process and environment cleanup must be verified by the producer"
+  }
+}
